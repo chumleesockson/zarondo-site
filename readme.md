@@ -11,11 +11,13 @@ builds it with Jekyll, so every page shares one header and footer.
   The data deletion page is linked from the privacy page's "Deleting your information"
   section; it is the "User data deletion"
   instructions URL in the Meta app's settings, so keep it at `/data-deletion/`.
-- `style.css` styles every page; `assets/site.js` is the movement: the studio logo building
-  itself as the game's splash does, the game logo's wobble, the key art's depth, and sections
-  bouncing in.
-- `assets/` holds the studio logo, icons, link preview picture and the Quicksand font (the
-  TTF is the master; the WOFF2 the pages load is cut from it with fontTools' `pyftsubset`);
+- `style.css` styles every page; `assets/site.js` is the movement, kept to a few things: the studio logo building
+  itself as the game's splash does, the game logo's wobble under the mouse, the hero's loop and
+  its pause button, and the clips' play bubbles.
+- `assets/` holds the studio logo, icons, link preview picture and the two fonts: Quicksand
+  for everything on the home page and every heading and button, and Source Sans 3 for the
+  reading text of the press kit and the legal pages (each TTF is the master; the WOFF2 the
+  pages load is cut from it with fontTools' `pyftsubset`, to the same letters);
   `assets/puffoonery/` holds the game's logo and key art.
 - Every page has its own link preview, the picture and words shown when someone shares it:
   `image`, `image_alt` and `description` in the page's front matter. The pictures are
@@ -45,18 +47,31 @@ The studio logo files are generated in the game repository, under
 `docs/concept-art/brand` there, resized to WebP. Copy new versions from there; do not edit
 them here.
 
-The hero's gameplay loop (`assets/puffoonery/hero-loop.mp4` and `hero-loop-av1.mp4`) and
-the arena stills are filmed from the built game by `tools/site_footage.py` in the game
-repository, which writes them to `C:\games\builds\zarondo-site-footage`. The stills are
-resized to 800×450 WebP here. Keep each loop under about 6 MB; it only plays on landscape
-screens, so phones held upright get the tall key art and don't download it.
+**The game's footage.** Everything on the site that shows the game is filmed from a built copy of
+it, never the editor, by the game repository's clip recorder: run the build with
+`-clip <scene>,<scene>` (scenes are in its `View/*Scenes.cs`) and it writes each shot's 4K frames to
+`Logs/clips/<scene>/<n>-<shot>` beside the game. Film from a copy of the build in its own folder
+(`C:\games\builds\zarondo-site-build`), so nothing the game's own sessions film is overwritten.
+`tools/cut_footage.py` cuts them for the site:
+
+- the hero's loops: `assets/puffoonery/hero-loop.mp4` and `-av1.mp4` (wide, for landscape
+  screens) and `hero-loop-tall` (the middle 4:5, for phones held upright). It opens on the
+  pump-up, then each arena's moment. Keep the wide loop under about 6 MB and the tall under 3 MB.
+- the home page's clips (`assets/puffoonery/clips/`): pump-up, spring, roll, charge and goals,
+  each H.264, AV1 and a poster. They play only while on screen.
+- the stills: the arenas (`assets/puffoonery/arenas/`, 1280×720; the list, names and features are
+  in `_data/arenas.yml`), `split-screen.webp` and `career.webp`.
+
+The arenas were picked on 10 December 2026 from fresh captures of every map (the game's
+`tools/map-scores`), as the six that both a Sonnet and a Codex critic ranked in their top seven.
+Pick again when the maps change.
 
 The press kit's downloads (`assets/press/`: screenshots, logos, key art, the photo and one
-zip of the lot) are made by `tools/make_press_kit.py`, from the game repository, the
-Steam screenshots in `C:\games\builds\steam-screenshots` and the full-size headshot (a copy
+zip of the lot) are made by `tools/make_press_kit.py`, from the game repository, the site's own
+screenshots in `C:\games\builds\zarondo-site-press` (1920×1080 JPGs cut from the same takes,
+not the Steam screenshots, which the game's sessions make) and the full-size headshot (a copy
 of the one in Drive, Marketing › Photos of Charlie). Run it again when any of them changes;
-if the files change, update the list and sizes in `press.html` and the zip's size on its
-button.
+if the files change, update the list in `press.html` and the zip's size on its button.
 
 The social icons are from Simple Icons (simpleicons.org), released under CC0.
 Quicksand is under the SIL Open Font Licence; see `assets/quicksand-licence.txt`.

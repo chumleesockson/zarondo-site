@@ -1,10 +1,11 @@
 """Builds assets/press/ for the press kit page (press.html): the full-size downloads, the
-small previews the page shows, and one zip of everything.
+small previews the page shows, and a zip of the pictures and a zip of the footage.
 
 Run from the site's folder after the screenshots or brand art change:
     python tools/make_press_kit.py .
-It reads the game repository, the Steam screenshots folder and the headshot, and replaces
-assets/press/.
+It reads the game repository, the site's own screenshots and the headshot, and replaces
+assets/press/. The screenshots are the site's, not Steam's: 1920x1080 JPGs cut from takes the
+built game filmed (tools/cut_footage.py, still --jpg), kept in C:/games/builds/zarondo-site-press.
 """
 import shutil, sys, zipfile
 from pathlib import Path
@@ -12,7 +13,9 @@ from PIL import Image
 
 site = Path(sys.argv[1])
 game = Path(r"C:\games\menlarger")
-shots = Path(r"C:\games\builds\steam-screenshots")
+# The site's own screenshots, cut from takes the built game filmed (tools/cut_footage.py). The
+# Steam screenshots are the game's to make, and may differ.
+shots = Path(r"C:\games\builds\zarondo-site-press")
 # The full-size headshot: a copy of Drive's Marketing › Photos of Charlie › "Charlie Sexton
 # headshot.png". The About page uses a small cut of the same picture.
 headshot = Path(r"C:\Users\charl\Downloads\Charles-Sexton.png")
@@ -64,6 +67,16 @@ with zipfile.ZipFile(out / "ebens-puffoonery-press-kit.zip", "w", zipfile.ZIP_ST
     for folder, inside in (("screenshots", "Screenshots"), ("art", "Logos and art")):
         for f in sorted((out / folder).iterdir()):
             z.write(f, f"Ebens Puffoonery press kit/{inside}/{f.name}")
+
+# The footage: the home page's loops and clips (H.264, which plays everywhere), zipped on
+# their own, as the press page lists them.
+puff = site / "assets/puffoonery"
+footage = [puff / "hero-loop.mp4", puff / "hero-loop-tall.mp4"] + sorted(
+    f for f in (puff / "clips").glob("*.mp4") if not f.stem.endswith("-av1"))
+with zipfile.ZipFile(out / "ebens-puffoonery-footage.zip", "w", zipfile.ZIP_STORED) as z:
+    for f in footage:
+        z.write(f, f"Ebens Puffoonery footage/ebens-puffoonery-{f.name}")
+print(f"footage zip {(out / 'ebens-puffoonery-footage.zip').stat().st_size / 1e6:.1f} MB")
 
 total = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
 print(f"total {total / 1e6:.1f} MB, zip {(out / 'ebens-puffoonery-press-kit.zip').stat().st_size / 1e6:.1f} MB")

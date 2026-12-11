@@ -13,66 +13,122 @@ body_class: home
     <source media="(max-width: 960px)" srcset="/assets/puffoonery/key-art-wide-960.webp">
     <img src="/assets/puffoonery/key-art-wide.webp" alt="A small mint Eben fires jelly bubbles at a pink Eben pumped up so big it's about to pop, while another Eben pops behind them." width="1672" height="941" fetchpriority="high">
   </picture>
-  <!-- Gameplay from the built game, fading in over the key art once it plays. site.js
-       starts it only on landscape screens, and not for reduced motion or Save-Data. -->
-  <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true">
-    <source src="/assets/puffoonery/hero-loop-av1.mp4" type='video/mp4; codecs="av01.0.08M.08"'>
-    <source src="/assets/puffoonery/hero-loop.mp4" type='video/mp4; codecs="avc1.640033"'>
+  <!-- Gameplay from the built game over the key art: the wide loop on landscape screens,
+       the upright one on phones held upright. site.js starts whichever shows (not for
+       reduced motion or Save-Data), showing its first frame at once so the first shot
+       doesn't dissolve out of the key art. -->
+  <video class="hero-video wide" muted loop playsinline preload="none" poster="/assets/puffoonery/hero-loop-poster.webp?v={{ site.time | date: '%s' }}" aria-hidden="true">
+    <source src="/assets/puffoonery/hero-loop-av1.mp4?v={{ site.time | date: '%s' }}" type='video/mp4; codecs="av01.0.08M.08"'>
+    <source src="/assets/puffoonery/hero-loop.mp4?v={{ site.time | date: '%s' }}" type='video/mp4; codecs="avc1.640033"'>
+  </video>
+  <video class="hero-video tall" muted loop playsinline preload="none" poster="/assets/puffoonery/hero-loop-tall-poster.webp?v={{ site.time | date: '%s' }}" aria-hidden="true">
+    <source src="/assets/puffoonery/hero-loop-tall-av1.mp4?v={{ site.time | date: '%s' }}" type='video/mp4; codecs="av01.0.05M.08"'>
+    <source src="/assets/puffoonery/hero-loop-tall.mp4?v={{ site.time | date: '%s' }}" type='video/mp4; codecs="avc1.640032"'>
   </video>
   <div class="hero-content">
     <h1><img class="game-logo" src="/assets/puffoonery/logo.webp" alt="Ebens Puffoonery" width="900" height="506"></h1>
-    {% include steam-button.html %}
+    <div class="hero-foot">
+      <p class="tagline">A team shooter where every hit pumps you up, until you pop.</p>
+      {% include steam-button.html %}
+      {% unless site.steam_url %}<a class="button hero-discord" href="https://discord.gg/gUQ9pYz72J" data-umami-event="Social link" data-umami-event-platform="Discord">Join the Discord</a>{% endunless %}
+    </div>
   </div>
+  <button class="motion-toggle" type="button" aria-pressed="false" title="Pause the gameplay" hidden><span class="visually-hidden">Pause the gameplay</span></button>
 </section>
 
-<section class="pitch reveal">
-  <h2>A team shooter in which nobody is harmed. They do, however, get considerably larger. Then they pop.</h2>
+<section class="pump" aria-labelledby="pump-title">
+  <div class="pump-text">
+    <h2 id="pump-title">Bigger. Slower. Hits harder.</h2>
+    <p class="joke">A team shooter in which nobody is harmed. They do, however, get considerably larger. Then they pop.</p>
+    <p>Every hit pumps you up. The bigger you get, the slower you move, but the harder you hit.</p>
+  </div>
+  <figure class="clip wide">
+    {% include clip.html name="pump-up" label="A mint Eben swells under fire, bigger and bigger, until it pops." %}
+  </figure>
 </section>
 
-<section class="features" aria-label="What's in the game">
-  <article class="feature reveal">
-    <h3>Quick, chaotic matches</h3>
-    <p>Every hit pumps you up. Spring, roll and charge, or combine the moves. Play Goals, and get yourself sucked down the other team's goal, or Pops, and race to pop them first.</p>
-  </article>
-  <article class="feature reveal">
-    <h3>A special on every map</h3>
-    <p>Untie the other team's tanks at the Funfair and watch them spray everywhere. Grab Ebens with a crashed saucer's ray on Roswell. Win the crop circles on Meadow to heal your team and hurt theirs.</p>
-  </article>
-  <article class="feature reveal">
-    <h3>Play with friends</h3>
-    <p>Split-screen on one sofa, or online. Bots fill any empty seats.</p>
-  </article>
-</section>
-
-<section class="arenas reveal" aria-labelledby="arenas-title">
-  <h2 id="arenas-title">Arenas from a seaside funfair to Mars</h2>
-  <ul>
-    <li><img src="/assets/puffoonery/arenas/funfair.webp" alt="Funfair: an untied mint Eben is lifted off its feet by the helter-skelter, with loose balloon shots flying." width="800" height="450" loading="lazy"><span>Funfair</span></li>
-    <li><img src="/assets/puffoonery/arenas/roswell.webp" alt="Roswell: a pink Eben squares up to a mint Eben in front of the crashed saucer's wreck, on a desert ranch." width="800" height="450" loading="lazy"><span>Roswell</span></li>
-    <li><img src="/assets/puffoonery/arenas/meadow.webp" alt="Meadow: a big raspberry Eben beside a small one at the edge of a crop circle, with a swollen mint Eben inside it as the circle starts to turn pink." width="800" height="450" loading="lazy"><span>Meadow</span></li>
+<section class="moves" aria-labelledby="moves-title">
+  <h2 id="moves-title">Spring, roll and charge</h2>
+  <ul class="clips">
+    <li class="featured">
+      <figure class="clip">{% include clip.html name="roll" label="As the player sees it at Pump Station: an Eben rolls, springs out of the roll and flies along the lane." %}</figure>
+      <h3>Roll into a spring</h3>
+      <p>Curl into a ball and roll. Spring out of the roll to launch yourself forwards.</p>
+    </li>
+    <li>
+      <figure class="clip">{% include clip.html name="spring" label="At the Observatory: an Eben springs high into the night sky, tucked into a ball, up past the giant dish." %}</figure>
+      <h3>Spring</h3>
+      <p>Hold to fill up, let go to fly. Tuck into a ball at the top and land rolling.</p>
+    </li>
+    <li>
+      <figure class="clip">{% include clip.html name="charge" label="As the player sees it on Mars: an Eben charges up and bursts into a rival, who is thrown through the air." %}</figure>
+      <h3>Charge</h3>
+      <p>Stretch up and burst forwards. Whoever you hit takes your air and goes flying.</p>
+    </li>
   </ul>
 </section>
 
-<section class="career reveal">
-  <div class="career-text">
-    <h2>Your own career</h2>
-    <p>Pick a club, climb three leagues and go after the cup. 24 clubs, each with its own style.</p>
-  </div>
-  <!-- The trophies shine: a gleam sweeps across them, the saucer's lights blink in
-       turn and the odd twinkle catches. Places are shares of the picture's size. -->
-  <div class="trophies">
-    <img src="/assets/puffoonery/trophies.webp" alt="The game's two trophies: a silver flying saucer cup and a gold ringed planet cup." width="900" height="631" loading="lazy">
-    <span class="lamp" style="--x: 15%; --y: 45.2%"></span>
-    <span class="lamp" style="--x: 25.8%; --y: 44.5%; --wait: 0.4s"></span>
-    <span class="lamp" style="--x: 36.7%; --y: 45.3%; --wait: 0.8s"></span>
-    <span class="twinkle" style="--x: 66.5%; --y: 14%"></span>
-    <span class="twinkle" style="--x: 22%; --y: 22%; --wait: 1.7s"></span>
-    <span class="twinkle" style="--x: 71%; --y: 71%; --wait: 3.1s"></span>
-    <span class="twinkle" style="--x: 26%; --y: 63%; --wait: 4.4s"></span>
+<section class="modes" aria-labelledby="modes-title">
+  <h2 id="modes-title">Two ways to win</h2>
+  <figure class="clip wide">
+    {% include clip.html name="goals" label="In a Goals match, an Eben dives into the other team's goal and is sucked down it." %}
+  </figure>
+  <div class="modes-text">
+    <dl class="modes-list">
+      <div class="mode goals">
+        <dt>Goals</dt>
+        <dd>Get yourself sucked down the other team's goal while they try to stop you. Most goals wins.</dd>
+      </div>
+      <div class="mode pops">
+        <dt>Pops</dt>
+        <dd>Pump the other team up until they burst. First team to the pop target wins.</dd>
+      </div>
+    </dl>
   </div>
 </section>
 
-<section class="closing reveal">
-  <h2>Pop back soon</h2>
+<section class="arenas" aria-labelledby="arenas-title">
+  <h2 id="arenas-title">Every arena has something to discover</h2>
+  <ul>
+    {% for arena in site.data.arenas %}
+    <li>
+      <img src="/assets/puffoonery/arenas/{{ arena.file }}.webp" alt="{{ arena.alt }}" width="1280" height="720" loading="lazy">
+      <div class="arena-text">
+        <h3>{{ arena.name }}</h3>
+        <p>{{ arena.feature }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="together" aria-labelledby="together-title">
+  <div class="together-text">
+    <h2 id="together-title">Play together</h2>
+    <p>Split-screen for up to four on one sofa, in any mix of teams, or online. Bots fill every empty seat, from Easy to Brutal.</p>
+  </div>
+  <img class="shot" src="/assets/puffoonery/split-screen.webp" alt="Four players on one screen at Pump Station, each with a controller and a quarter of the screen: one taking air from a teammate, one face to face with a pumped-up rival." width="1280" height="720" loading="lazy">
+</section>
+
+<section class="career" aria-labelledby="career-title">
+  <div class="career-text">
+    <h2 id="career-title">Your own career</h2>
+    <p>Pick a club, climb three leagues and go after the cup. 24 clubs, each with its own style.</p>
+  </div>
+  <div class="career-media">
+    <img class="shot" src="/assets/puffoonery/career.webp" alt="The career's league table, with the Tinfoils top of Serpo League 3 and in the promotion place." width="1280" height="720" loading="lazy">
+  </div>
+</section>
+
+<!-- The page's ending: until the Steam page is up, where to hear the news first. -->
+<section class="closing" aria-labelledby="closing-title">
+  <img class="closing-eben" src="/assets/puffoonery/eben-peek.webp" alt="" width="149" height="200" loading="lazy">
+  {% if site.steam_url %}
+  <h2 id="closing-title">Pop back soon</h2>
   {% include steam-button.html %}
+  {% else %}
+  <h2 id="closing-title">Coming soon to Steam</h2>
+  <p>Hear the news first, and tell us what you think, on our Discord.</p>
+  <a class="button" href="https://discord.gg/gUQ9pYz72J" data-umami-event="Social link" data-umami-event-platform="Discord">Join the Discord</a>
+  {% endif %}
 </section>

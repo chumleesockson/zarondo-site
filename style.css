@@ -8,6 +8,17 @@
   font-display: block;
 }
 
+/* The press kit and the legal pages set their reading text (paragraphs, the fact
+   sheet, file details) in Source Sans 3, plainer and easier over a long read, cut to
+   the same letters; Quicksand stays for every heading, button and name, and the whole
+   home page. Those pages preload it too, so it's there before the text is drawn. */
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("assets/source-sans-3-variable.woff2") format("woff2"), url("assets/source-sans-3-variable.ttf") format("truetype");
+  font-weight: 200 900;
+  font-display: block;
+}
+
 :root {
   --navy: #141B3A;
   --navy-deep: #0D1229;
@@ -18,6 +29,7 @@
   --mint: #2FC6B4;
   --raspberry: #EC3F7C;
   --lavender: #A77BE8;
+  --lavender-deep: #2E2659;
   --sunflower: #FFC400;
   --bounce: cubic-bezier(0.2, 0.9, 0.3, 1.35);
   --header: 5.5rem;
@@ -26,6 +38,7 @@
   /* The hero's widest, which the header lines up with. */
   --wide: 1680px;
   --pill: 2.6rem;
+  --read: "Source Sans 3", "Segoe UI", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -67,12 +80,13 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 }
 
 /* The Zarondo bar at the top of every page. */
+/* Solid navy with a hairline under it, not frosted glass. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgb(20 27 58 / 0.85);
-  backdrop-filter: blur(10px);
+  background: var(--navy);
+  border-bottom: 1px solid rgb(246 243 236 / 0.08);
 }
 
 .bar {
@@ -80,10 +94,11 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  max-width: var(--wide);
+  /* on the same edges as the page's content */
+  max-width: var(--page);
   height: var(--header);
   margin: 0 auto;
-  padding: 0 clamp(1.5rem, 3vw, 3rem);
+  padding: 0 1.5rem;
 }
 
 .studio { display: block; }
@@ -101,7 +116,7 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .site-header ul {
   display: flex;
   /* Room for the Eben's head between the pills. */
-  gap: calc(var(--pill) * 0.95);
+  gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -146,7 +161,7 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
   font-size: 1.05rem;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: inset 0 -0.2rem 0 rgb(0 0 0 / 0.08), 0 0.25rem 0 #C9BFAE, 0 0.5rem 0.9rem rgb(0 0 0 / 0.3);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 2px 0 #C9BFAE, 0 0.35rem 0.7rem rgb(0 0 0 / 0.25);
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
 }
 
@@ -174,7 +189,7 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .site-header nav a:hover::after,
 .site-header nav a:focus-visible::after { transform: none; }
 
-.site-header nav a:active { transform: translateY(0.1rem); box-shadow: inset 0 -0.2rem 0 rgb(0 0 0 / 0.08), 0 0.1rem 0 #C9BFAE, 0 0.25rem 0.5rem rgb(0 0 0 / 0.3); }
+.site-header nav a:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 0 #C9BFAE, 0 0.2rem 0.4rem rgb(0 0 0 / 0.25); }
 
 /* The Wishlist button, or "Coming soon" until page day, and other big buttons. */
 .steam-button,
@@ -197,19 +212,23 @@ a.button:hover { transform: scale(1.08); }
 a.steam-button:active,
 a.button:active { transform: scale(0.94, 0.88); }
 
-/* Until page day it breathes in and out, like a suit filling with air. */
-.steam-button.soon { animation: breathe 3s ease-in-out infinite; }
-
-@keyframes breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06, 1.04); }
+/* Until page day: plain words, not a badge or a button, since there's nothing to press.
+   On page day this slot becomes the raised "Wishlist on Steam" button. */
+.steam-soon {
+  margin: 0;
+  color: var(--paper);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0.1rem 0.75rem rgb(13 18 41 / 0.85);
 }
 
 /* Home: the hero. */
 .hero {
   position: relative;
   display: grid;
-  min-height: min(calc(92vh - var(--header)), 60rem);
+  min-height: clamp(28rem, calc(80svh - var(--header)), 52rem);
   overflow: hidden;
   isolation: isolate;
   /* Starts below the header, so the bar's logo always sits on plain navy. Past the
@@ -218,9 +237,7 @@ a.button:active { transform: scale(0.94, 0.88); }
   margin: 0 auto;
 }
 
-@media (min-width: 1681px) {
-  .hero { border-radius: 2rem; }
-}
+
 
 .hero-art {
   position: absolute;
@@ -233,7 +250,6 @@ a.button:active { transform: scale(0.94, 0.88); }
   height: 100%;
   object-fit: cover;
   object-position: 50% 40%;
-  animation: drift 24s ease-in-out infinite alternate;
   will-change: transform;
 }
 
@@ -247,20 +263,78 @@ a.button:active { transform: scale(0.94, 0.88); }
   object-fit: cover;
   object-position: 50% 40%;
   opacity: 0;
-  transition: opacity 1s ease-out;
+  transition: opacity 0.2s ease-out;
   pointer-events: none;
 }
 
-.hero-video.playing { opacity: 1; }
+.hero-video.shown { opacity: 1; }
+
+/* The upright loop on phones held upright, the wide one everywhere else. */
+.hero-video.tall { display: none; }
 
 @media (max-aspect-ratio: 4/5) {
-  .hero-video { display: none; }
+  .hero-video.wide { display: none; }
+  .hero-video.tall { display: block; }
 }
 
-@keyframes drift {
-  from { transform: scale(1.04) translate(0, 0); }
-  to { transform: scale(1.1) translate(-1.5%, 1%); }
+/* Play and pause, for the hero and each clip: a small cream bubble with a navy glyph,
+   raised like the menu's pills and pressed in when held. */
+.motion-toggle,
+.clip-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, #FBF8F1, #EDE5D6);
+  color: var(--navy);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 2px 0 #C9BFAE, 0 0.3rem 0.6rem rgb(0 0 0 / 0.25);
+  cursor: pointer;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
 }
+
+.motion-toggle {
+  position: absolute;
+  right: max(1.5rem, calc((100% - var(--page)) / 2 + 1.5rem));
+  bottom: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.clip-toggle {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 1;
+}
+
+.motion-toggle:hover,
+.clip-toggle:hover { transform: translateY(-0.1rem); }
+
+.motion-toggle:active,
+.clip-toggle:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 0 #C9BFAE, 0 0.15rem 0.3rem rgb(0 0 0 / 0.25); }
+
+/* Two bars for pause, a triangle for play, drawn in the middle of the bubble. */
+.motion-toggle::before,
+.clip-toggle::before {
+  content: "";
+  box-sizing: content-box;
+  width: 0.28rem;
+  height: 0.85rem;
+  border-inline: 0.24rem solid currentColor;
+}
+
+.motion-toggle[aria-pressed="true"]::before,
+.clip-toggle[data-state="play"]::before {
+  width: 0;
+  height: 0;
+  border-inline: 0;
+  border-block: 0.45rem solid transparent;
+  border-left: 0.72rem solid currentColor;
+  translate: 0.1rem 0;
+}
+
+.motion-toggle[hidden] { display: none; }
 
 .hero::after {
   content: "";
@@ -268,7 +342,8 @@ a.button:active { transform: scale(0.94, 0.88); }
   /* A pixel past the bottom, so no sliver of the moving art shows under it. */
   inset: 0 0 -1px;
   z-index: -1;
-  background: linear-gradient(to top, var(--navy) 0%, rgb(20 27 58 / 0.6) 18%, transparent 45%);
+  /* A short fade at the foot only, behind the tagline, so the footage stays clear above it. */
+  background: linear-gradient(to top, var(--navy) 0%, rgb(20 27 58 / 0.86) 16%, rgb(20 27 58 / 0.5) 28%, transparent 42%);
   pointer-events: none;
 }
 
@@ -287,16 +362,77 @@ a.button:active { transform: scale(0.94, 0.88); }
 
 .hero h1 { margin: 0; line-height: 0; }
 
+/* What the game is, said under the logo, then whether it's out yet. */
+.hero-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tagline {
+  max-width: 30ch;
+  font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+  text-shadow: 0 0.1rem 0.75rem rgb(13 18 41 / 0.85);
+}
+
 .game-logo {
-  width: min(34rem, 82vw);
+  width: min(24rem, 70vw);
   height: auto;
   filter: drop-shadow(0 0.75rem 1.25rem rgb(13 18 41 / 0.45));
-  animation: drop-in 1s var(--bounce) both, bob 5s ease-in-out 1s infinite;
+  animation: drop-in 0.45s var(--bounce) both;
   transform-origin: 50% 100%;
 }
 
-/* site.js wobbles the heading round the logo as the mouse comes on and goes off it,
-   so the logo's own bob carries on underneath. */
+/* On wide screens the logo, the pitch and the Steam line stand together in the hero's
+   lower left, on the page's left edge, so the footage keeps the centre. The logo's own
+   picture has a clear margin, pulled back so its letters line up with the words. A
+   soft dark pool, centred on the words wherever the page's edge falls, keeps them
+   readable whatever the loop shows. */
+@media (min-width: 52rem) {
+  .hero-content {
+    --logo: clamp(18rem, 26vw, 23rem);
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 1.25rem;
+    padding: 2rem max(1.5rem, calc((100% - var(--page)) / 2 + 1.5rem)) clamp(2.5rem, 5vw, 4rem);
+    text-align: left;
+  }
+  .game-logo { width: var(--logo); margin-left: calc(var(--logo) * -0.027); transform-origin: 0 100%; }
+  .hero-foot { align-items: flex-start; gap: 0.6rem; }
+  .tagline { max-width: 30ch; }
+  .hero::after {
+    background:
+      radial-gradient(ellipse 40rem 26rem at max(9rem, calc((100% - var(--page)) / 2 + 10rem)) 100%, rgb(20 27 58 / 0.92), rgb(20 27 58 / 0.55) 55%, transparent 82%),
+      linear-gradient(to top, var(--navy) 0, var(--navy) 2px, rgb(20 27 58 / 0.6) 10%, transparent 24%);
+  }
+}
+
+/* Until the Steam page is up, the hero's next step: the Discord, a small yellow button
+   under the Steam line (the closing band has the big one). */
+.hero-discord { margin-top: 0.5rem; padding: 0.6rem 1.4rem; font-size: 1rem; }
+
+/* On wide screens it's near the closing band's size, the hero's one real action. */
+@media (min-width: 52rem) {
+  .hero-discord { display: inline-flex; align-items: center; min-height: 3.375rem; margin-top: 0.75rem; padding: 0 1.6rem; font-size: 1.125rem; }
+}
+
+/* Past its 1680px cap the footage has square corners and its sides fade into the page
+   navy, as its foot does, so it never reads as a panel set on the page. */
+@media (min-width: 1681px) {
+  .hero::after {
+    background:
+      linear-gradient(to right, var(--navy), transparent 4rem),
+      linear-gradient(to left, var(--navy), transparent 4rem),
+      radial-gradient(ellipse 40rem 26rem at max(9rem, calc((100% - var(--page)) / 2 + 10rem)) 100%, rgb(20 27 58 / 0.92), rgb(20 27 58 / 0.55) 55%, transparent 82%),
+      linear-gradient(to top, var(--navy) 0, var(--navy) 2px, rgb(20 27 58 / 0.6) 10%, transparent 24%);
+  }
+}
+
+/* site.js wobbles the heading round the logo as the mouse comes on and goes off it. */
 .hero h1.wobble { animation: jelly 0.7s ease-out; }
 
 .hero h1.settle { animation: settle 0.6s ease-out; }
@@ -306,11 +442,6 @@ a.button:active { transform: scale(0.94, 0.88); }
   55% { opacity: 1; transform: translateY(0) scale(1.12, 0.86); }
   75% { transform: scale(0.95, 1.06); }
   100% { transform: none; }
-}
-
-@keyframes bob {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50% { transform: translateY(-0.6rem) rotate(-1deg); }
 }
 
 @keyframes settle {
@@ -328,195 +459,215 @@ a.button:active { transform: scale(0.94, 0.88); }
   100% { transform: scale(1); }
 }
 
-/* Home: the pitch. */
-.pitch {
-  max-width: 50rem;
+/* Home: the sections under the hero. Each one shows what it says. Headings line up on
+   the page's left edge; body copy is near-white and readable, and muted grey is kept for
+   small print. */
+.pump {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  max-width: var(--page);
   margin: 0 auto;
-  padding: 4rem 1.5rem 2rem;
-  text-align: center;
+  padding: clamp(3rem, 7vw, 5.5rem) 1.5rem 2rem;
 }
 
-.pitch h2 {
-  margin: 0;
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
+.pump h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.2rem, 4.6vw, 3.4rem);
   color: var(--yellow);
 }
 
+.pump .joke { margin-bottom: 0.75rem; color: var(--paper); font-weight: 700; }
 
-/* Home: what's in the game. */
-.features {
+.pump p,
+.modes dd,
+.together p,
+.career p,
+.clips p,
+.arena-text p { color: rgb(246 243 236 / 0.82); font-size: 1.1rem; line-height: 1.55; }
+
+/* Two ways to win: a full-width deep navy band. */
+.modes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 2rem 3rem;
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 2rem 1.5rem 3rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+  padding: clamp(2.5rem, 5vw, 3.5rem) max(1.5rem, calc((100% - var(--page)) / 2 + 1.5rem));
+  background: var(--navy-deep);
 }
 
-.feature { padding-top: 1.25rem; border-top: 3px solid var(--accent, var(--mint)); }
+.modes > h2 { grid-column: 1 / -1; margin: 0; }
 
-.feature:nth-child(2) { --accent: var(--raspberry); }
-.feature:nth-child(3) { --accent: var(--lavender); }
+.modes h2,
+.together h2,
+.moves h2,
+.arenas h2,
+.career h2 { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 3.5vw, 2.3rem); }
 
-.feature h3 { margin: 0 0 0.4rem; font-size: 1.35rem; }
+/* Goals and Pops, each name in its team's colour and its rule under it. On wide screens
+   they stand beside the clip, a third of the width, level with its middle; on narrower
+   ones they come first, so you know what to watch for, then the clip. */
+.modes-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem clamp(1.5rem, 4vw, 3.5rem); margin: 0; }
 
-.feature p { color: var(--muted); font-size: 1.05rem; }
+.modes-text { order: 1; }
 
-/* Home: the arenas. */
-.arenas {
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 3rem 1.5rem 2rem;
-  text-align: center;
+.modes .clip { order: 2; }
+
+@media (min-width: 52rem) {
+  .modes { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; column-gap: clamp(2rem, 4vw, 3rem); }
+  .modes .clip { order: 1; }
+  .modes-text { order: 2; }
+  .modes-list { grid-template-columns: 1fr; row-gap: 1.75rem; }
+  .mode dt { font-size: 2rem; }
+  .modes dd { font-size: 1.15rem; }
 }
 
-.arenas h2 { margin: 0 0 1.75rem; font-size: clamp(1.5rem, 3.5vw, 2.1rem); }
+.mode dt { font-size: 1.75rem; font-weight: 700; line-height: 1.15; }
 
-.arenas ul {
+.mode.goals dt { color: var(--raspberry); }
+
+.mode.pops dt { color: var(--mint); }
+
+.mode dd { margin: 0.3rem 0 0; }
+
+/* A gameplay clip or a screenshot: a plain rounded frame, no card or shadow. */
+.clip,
+.shot {
+  position: relative;
+  margin: 0;
+  border-radius: 0.875rem;
+  overflow: hidden;
+  background: var(--navy-deep);
+}
+
+.clip video,
+img.shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+
+/* Home: the moves. Roll, the combination, plays big across the top; Spring and Charge
+   sit side by side under it. Each title is cream, with a short bar in its own colour. */
+.moves {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 5.5rem) 1.5rem 2rem;
+}
+
+.moves > h2 { margin-bottom: 1.5rem; }
+
+/* One grid: Roll, the combination, large on the left; Spring and Charge stacked beside it. */
+.clips {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.arenas li {
-  position: relative;
-  border-radius: 1.25rem;
-  overflow: hidden;
-  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.35);
+.clips .featured { grid-row: span 2; }
+
+.clips .featured h3 { font-size: 1.75rem; }
+
+.clips .featured p { max-width: 46ch; font-size: 1.15rem; }
+
+.clips li:not(.featured) p { font-size: 1rem; line-height: 1.45; }
+
+.clips h3 { margin: 0.75rem 0 0.25rem; font-size: 1.375rem; line-height: 1.2; color: var(--paper); }
+
+/* Home: the arenas, two across. Just the picture and its words on the page: no card.
+   They're the one section on a band of the game logo's lavender, muted dark, so the
+   tour of the places arrives as somewhere new; the sections round it stay navy. */
+.arenas {
+  margin: 0;
+  padding: clamp(3rem, 7vw, 5.5rem) max(1.5rem, calc((100% - var(--page)) / 2 + 1.5rem)) clamp(2.5rem, 5vw, 4rem);
+  background: var(--lavender-deep);
 }
 
-.arenas img { display: block; width: 100%; height: auto; transition: transform 0.6s ease-out; }
+.arenas > h2 { margin-bottom: 1.5rem; }
 
-.arenas li:hover img { transform: scale(1.04); }
-
-/* A name over a picture is a flat label, not a pill (the game's own rule). */
-.arenas span {
-  position: absolute;
-  left: 0.75rem;
-  bottom: 0.65rem;
-  padding: 0.1rem 0.7rem;
-  border-radius: 0.5rem;
-  background: rgb(20 27 58 / 0.8);
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-/* Home: the career. */
-.career {
+/* Snow and Funfair lead, two across; the other four follow smaller, four across. */
+.arenas ul {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 2rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arenas img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.75rem; }
+
+.arenas li:nth-child(-n + 2) { grid-column: span 2; }
+
+.arena-text { padding: 0.75rem 0 0; }
+
+.arena-text h3 { margin: 0; font-size: 1.3rem; }
+
+.arenas li:nth-child(n + 3) .arena-text { padding-top: 0.5rem; }
+
+.arenas li:nth-child(n + 3) .arena-text h3 { font-size: 1.0625rem; line-height: 1.2; }
+
+.arenas li:nth-child(n + 3) .arena-text p { font-size: 1rem; line-height: 1.45; }
+
+.arena-text p { text-wrap: pretty; }
+
+.arenas li:nth-child(n + 3) img,
+.clips li:not(.featured) .clip { border-radius: 0.5rem; }
+
+.arena-text p { margin: 0.25rem 0 0; }
+
+/* Home: playing together, the split-screen picture across most of the page, its words
+   in a row above it. */
+.together {
   max-width: var(--page);
   margin: 0 auto;
-  padding: 3rem 1.5rem;
+  padding: clamp(3rem, 7vw, 5.5rem) 1.5rem 2rem;
 }
 
-.career h2 { margin: 0 0 0.75rem; font-size: clamp(1.5rem, 3.5vw, 2.1rem); }
+.together-text { margin-bottom: 1.25rem; }
 
-.career p { color: var(--muted); }
+.together-text h2 { margin: 0 0 0.5rem; }
 
-.trophies {
-  position: relative;
-  width: min(100%, 26rem);
+.together-text p { max-width: 48ch; }
+
+.together .shot { width: 100%; }
+
+/* Home: the career. The words, centred against the real league table, which carries
+   the section. */
+.career {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  max-width: var(--page);
   margin: 0 auto;
-  aspect-ratio: 900 / 631;
-  animation: float 6s ease-in-out infinite;
+  padding: clamp(2.5rem, 5vw, 3rem) 1.5rem clamp(4rem, 7vw, 5rem);
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-0.6rem); }
-}
-
-.trophies img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 1.5rem 1.5rem rgb(0 0 0 / 0.45));
-}
-
-/* A gleam sweeps across the metal every few seconds. It's cut to the trophies'
-   own shape, so it never shows on the page around them. */
-.trophies::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.55) 48%, rgb(255 255 255 / 0.8) 50%, rgb(255 255 255 / 0.55) 52%, transparent 60%) no-repeat;
-  background-size: 250% 100%;
-  mask: url("assets/puffoonery/trophies.webp") center / contain no-repeat;
-  mix-blend-mode: soft-light;
-  animation: gleam 7s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes gleam {
-  0%, 55% { background-position: 130% 0; }
-  85%, 100% { background-position: -30% 0; }
-}
-
-/* The saucer's three lights blink in turn. */
-.lamp {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 9%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 236 150 / 0.95), rgb(255 212 58 / 0.5) 45%, transparent);
-  mix-blend-mode: screen;
-  opacity: 0.2;
-  animation: lamp 1.2s ease-in-out var(--wait, 0s) infinite;
-  pointer-events: none;
-}
-
-@keyframes lamp {
-  0%, 100% { opacity: 0.2; scale: 0.8; }
-  30% { opacity: 1; scale: 1.1; }
-}
-
-/* Now and then a highlight catches the light. */
-.twinkle {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 7%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: radial-gradient(closest-side, white, rgb(255 255 255 / 0.6) 20%, transparent 60%);
-  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
-  opacity: 0;
-  animation: twinkle 6s ease-in-out var(--wait, 0s) infinite;
-  pointer-events: none;
-}
-
-@keyframes twinkle {
-  0%, 82%, 100% { opacity: 0; transform: scale(0.2) rotate(0); }
-  90% { opacity: 1; transform: scale(1) rotate(45deg); }
-}
-
-/* Home: the sign-off. */
+/* Home: the sign-off, a short band that ends the page before the footer. */
 .closing {
-  padding: 3rem 1.5rem 4rem;
+  padding: 3rem max(1.5rem, calc((100% - var(--page)) / 2 + 1.5rem)) 4rem;
+  background: var(--navy-deep);
   text-align: center;
 }
 
-.closing h2 { margin: 0 0 1.75rem; font-size: clamp(2rem, 5vw, 3rem); }
+/* An Eben, the one from the game's logo, looks up from above the heading. */
+.closing-eben { display: block; width: auto; height: 4.5rem; margin: 0 auto 0.9rem; }
+
+.closing h2 { margin: 0; font-size: clamp(1.6rem, 3.5vw, 2.3rem); }
+
+.closing p { margin: 0.5rem auto 1.5rem; max-width: 40ch; color: rgb(246 243 236 / 0.82); text-wrap: balance; }
 
 
 /* About. */
 .about-intro {
   display: grid;
-  grid-template-columns: minmax(14rem, 22rem) 1fr;
-  align-items: center;
+  grid-template-columns: minmax(14rem, 19rem) 1fr;
+  align-items: start;
   gap: clamp(2rem, 6vw, 5rem);
   max-width: var(--page);
   margin: 0 auto;
-  padding: clamp(2.5rem, 7vw, 5rem) 1.5rem 3rem;
+  padding: clamp(2.5rem, 7vw, 5rem) 1.5rem 5rem;
 }
 
 .portrait {
@@ -529,14 +680,12 @@ a.button:active { transform: scale(0.94, 0.88); }
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 2rem;
-  border: 0.4rem solid var(--paper);
-  box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.4);
-  rotate: -2deg;
-  transition: rotate 0.35s var(--bounce);
+  border-radius: 0.75rem;
+  border: 2px solid var(--paper);
+  box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.2);
+  rotate: -0.75deg;
 }
 
-.portrait:hover img { rotate: 0deg; }
 
 /* The Eben peeks out from behind the photo, as it does from the menu: mirrored, so
    it peeks from the right edge, where there's room. */
@@ -567,33 +716,43 @@ a.button:active { transform: scale(0.94, 0.88); }
 .about-text p + p { margin-top: 1rem; }
 
 .about-text a,
-.about-more a { color: var(--paper); text-decoration-color: rgb(246 243 236 / 0.4); text-underline-offset: 0.2em; }
+.about-details a { color: var(--paper); text-decoration-color: rgb(246 243 236 / 0.4); text-underline-offset: 0.2em; }
 
 .about-text a:hover,
-.about-more a:hover { text-decoration-color: currentColor; }
+.about-details a:hover { text-decoration-color: currentColor; }
 
-.about-more {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-  gap: 2rem 3rem;
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 1rem 1.5rem 5rem;
+/* The contact details and the company sit under the portrait, under one quiet rule, so
+   the page reads as two columns of the same length. */
+.about-side { display: flex; flex-direction: column; gap: 2rem; }
+
+/* How to reach us and the company, straight under the words, so the portrait holds the
+   left column on its own. */
+.about-details { display: grid; gap: 1.25rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgb(246 243 236 / 0.12); }
+
+@media (min-width: 52.01rem) {
+  .about-details { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); column-gap: 1.5rem; }
 }
 
-.about-more article { padding-top: 1.25rem; border-top: 3px solid var(--accent, var(--mint)); }
+@media (max-width: 52rem) {
+  /* On a phone or a narrow window: the greeting, then the face, then the story. */
+  .about-intro { grid-template-columns: 1fr; gap: 0; }
+  .about-text,
+  .about-side { display: contents; }
+  .about-text h1 { order: 1; }
+  .portrait { order: 2; width: min(10rem, 45vw); margin: 0.5rem 0 1.5rem; }
+  .about-text p { order: 3; }
+  .about-details { order: 4; margin-top: 2rem; }
+}
 
-.about-more article:nth-child(2) { --accent: var(--raspberry); }
+.about-details h2 { margin: 0 0 0.4rem; font-size: 1.2rem; }
 
-.about-more h2 { margin: 0 0 0.5rem; font-size: 1.35rem; }
-
-.about-more p { color: var(--muted); font-size: 1.05rem; }
+.about-details p { color: rgb(246 243 236 / 0.82); font-size: 0.875rem; line-height: 1.43; }
 
 .contacts { margin: 0; padding: 0; list-style: none; font-size: 1.05rem; }
 
 .contacts li + li { margin-top: 0.4rem; }
 
-/* Privacy and Terms: plain, readable prose. */
+/* Privacy, Terms and Deleting your data: plain, readable prose. */
 .legal {
   max-width: 46rem;
   margin: 0 auto;
@@ -605,13 +764,74 @@ a.button:active { transform: scale(0.94, 0.88); }
 
 .legal .updated { margin: 0.25rem 0 2rem; color: var(--muted); font-size: 0.95rem; }
 
-.legal h2 { margin: 2.25rem 0 0.6rem; font-size: 1.35rem; }
+/* A linked heading lands clear of the sticky header. */
+[id] { scroll-margin-top: calc(var(--header) + 1rem); }
+
+/* The page's sections: a quiet list of links under a neutral rule, underlined on hover. */
+.legal .contents { margin: 2rem 0 0.5rem; padding-top: 0.9rem; border-top: 1px solid rgb(246 243 236 / 0.12); }
+
+/* On wide screens, an unlabelled two-column index (site.js opens it); on a phone, folded
+   under "On this page" so the page starts with its words. */
+.legal .contents-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--paper);
+  cursor: pointer;
+  list-style: none;
+}
+
+.legal .contents-title::-webkit-details-marker { display: none; }
+
+.legal .contents-title::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -0.15rem;
+}
+
+.legal .contents details[open] .contents-title::after { rotate: -135deg; translate: 0 0.15rem; }
+
+.legal .contents-title:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+/* (the label hides only once site.js is there to keep the list open; without it, the label
+   stays so the list can still be opened) */
+@media (min-width: 36rem) {
+  .legal .contents { padding-top: 1.25rem; }
+  .js .legal .contents-title { display: none; }
+}
+
+/* The one thing the deletion page asks you to do, easy to find. */
+.legal .key-step a,
+.legal .key-step strong { color: var(--paper); font-weight: 700; }
+
+.legal .key-step a { text-decoration-thickness: 2px; text-decoration-color: var(--paper); }
+
+.legal .contents ol { margin: 0; padding: 0; list-style: none; columns: 2 15rem; column-gap: 2rem; font-size: 0.98rem; }
+
+.legal .contents li { break-inside: avoid; }
+
+.legal .contents a { display: inline-block; padding: 0.3rem 0; font-size: 0.95rem; text-decoration-color: rgb(246 243 236 / 0.4); }
+
+.legal .contents a:hover,
+.legal .contents a:focus-visible { text-decoration-color: currentColor; }
+
+.legal .action { margin: 1.25rem 0 0.5rem; }
+
+.legal h2 { margin: 2.75rem 0 0.6rem; font-size: 1.45rem; }
 
 .legal p + p { margin-top: 0.9rem; }
 
-.legal p { color: rgb(246 243 236 / 0.88); }
+.legal p { color: rgb(246 243 236 / 0.9); }
 
-.legal a { color: var(--paper); text-decoration-color: rgb(246 243 236 / 0.4); text-underline-offset: 0.2em; }
+.legal a { color: var(--paper); text-decoration-color: rgb(246 243 236 / 0.65); text-underline-offset: 0.2em; }
 
 .legal a:hover { text-decoration-color: currentColor; }
 
@@ -626,6 +846,14 @@ a.button:active { transform: scale(0.94, 0.88); }
 
 .press-intro > p:first-of-type { max-width: 44rem; }
 
+/* Straight to the pictures and footage further down. */
+.press-jump ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+
+.press main .press-jump a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--paper); font-weight: 600; text-decoration: underline; text-decoration-color: rgb(167 123 232 / 0.7); text-decoration-thickness: 0.12em; text-underline-offset: 0.3em; }
+
+.press main .press-jump a:hover,
+.press main .press-jump a:focus-visible { color: var(--yellow); text-decoration-color: currentColor; }
+
 .press-actions {
   display: flex;
   flex-wrap: wrap;
@@ -634,7 +862,7 @@ a.button:active { transform: scale(0.94, 0.88); }
   margin-top: 2rem;
 }
 
-.press main a:not(.button) { color: var(--paper); text-decoration-color: rgb(246 243 236 / 0.4); text-underline-offset: 0.2em; }
+.press main a:not(.button) { color: var(--paper); text-decoration-color: rgb(246 243 236 / 0.5); text-underline-offset: 0.2em; }
 
 .press main a:not(.button):hover { text-decoration-color: currentColor; }
 
@@ -649,26 +877,24 @@ a.button:active { transform: scale(0.94, 0.88); }
 
 .press h2 { margin: 0 0 0.75rem; font-size: 1.6rem; }
 
+/* The fact sheet: label and fact side by side, a hairline between rows, no box. */
 .fact-sheet dl {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.6rem 1.5rem;
+  grid-template-columns: minmax(8.25rem, calc(34% + 0.75rem)) minmax(0, 1fr);
   margin: 0;
-  padding: 1.25rem 1.5rem;
-  border-radius: 1.25rem;
-  background: var(--navy-deep);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
 }
 
-.fact-sheet dt { color: var(--muted); }
+.fact-sheet dt,
+.fact-sheet dd { margin: 0; padding: 0.55rem 0; border-top: 1px solid rgb(246 243 236 / 0.1); }
 
-.fact-sheet dd { margin: 0; }
+.fact-sheet dt { padding-right: 1rem; color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
 
-.press-text p { color: var(--muted); font-size: 1.05rem; }
+.press-text p { color: rgb(246 243 236 / 0.82); font-size: 1.05rem; }
 
 .press-text p + p { margin-top: 0.9rem; }
 
-.press-text .pitch-line { color: var(--yellow); font-size: 1.3rem; font-weight: 700; line-height: 1.35; }
+.press-text .pitch-line { color: var(--yellow); font-size: 1.3rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
 
 .press-features {
   max-width: var(--page);
@@ -676,35 +902,45 @@ a.button:active { transform: scale(0.94, 0.88); }
   padding: 2rem 1.5rem;
 }
 
+/* Features as a list, like the fact sheet: the name on the left, its line on the right,
+   a hairline between rows. */
 .press-features ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
-  gap: 1rem 3rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--muted);
+  color: rgb(246 243 236 / 0.82);
   font-size: 1.05rem;
 }
 
-.press-features strong { display: block; color: var(--paper); }
-
-.press-more {
+.press-features li {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-  gap: 2rem 3rem;
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
+  grid-template-columns: minmax(12rem, 32%) minmax(0, 65ch);
+  gap: 0.25rem 1.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid rgb(246 243 236 / 0.1);
 }
 
-.press-more article { padding-top: 1.25rem; border-top: 3px solid var(--accent, var(--mint)); }
+.press-features strong { color: var(--paper); }
 
-.press-more article:nth-child(2) { --accent: var(--raspberry); }
+@media (max-width: 40rem) {
+  .press-features li { grid-template-columns: 1fr; }
+}
 
-.press-more h2 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+/* How it's made and About the developer: two notes under one shared rule. */
+.press-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem 3rem;
+  max-width: var(--page);
+  margin: 1rem auto;
+  padding: 2rem 1.5rem;
+  /* the shared rule, inset to the page's edges like the text under it */
+  background: linear-gradient(rgb(246 243 236 / 0.12), rgb(246 243 236 / 0.12)) no-repeat 1.5rem 0 / calc(100% - 3rem) 1px;
+}
 
-.press-more p { color: var(--muted); font-size: 1.05rem; }
+.press-more h2 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+
+.press-more p { color: rgb(246 243 236 / 0.82); font-size: 1.05rem; }
 
 .press-gallery {
   max-width: var(--page);
@@ -716,52 +952,143 @@ a.button:active { transform: scale(0.94, 0.88); }
 
 .gallery-note { margin-bottom: 1.25rem; color: var(--muted); font-size: 0.95rem; }
 
+.gallery-action { margin: -0.25rem 0 1.5rem; }
+
+/* A secondary action: the menu's raised cream pill (the press page's link colour mustn't
+   reach it, so it names that case too). */
+a.bubble-link,
+.press main a.bubble-link {
+  display: inline-block;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #FBF8F1, #EDE5D6);
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 2px 0 #C9BFAE, 0 0.3rem 0.6rem rgb(0 0 0 / 0.25);
+  transition: transform 0.15s ease-out;
+}
+
+a.bubble-link:hover { transform: translateY(-0.1rem); }
+
+a.bubble-link:active { transform: translateY(0.15rem); }
+
 .press-gallery ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 1.25rem;
+  gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Screenshots look like the home page's arenas, with the same flat labels. */
-.shots a {
-  position: relative;
-  display: block;
-  border-radius: 1rem;
-  overflow: hidden;
-  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.35);
+/* Every download (screenshot, clip or art) is one component: the picture in a plain
+   rounded frame, its name under it, then its details. No card, border or shadow. */
+.press .shots a,
+.press .footage a,
+.press .art a { display: block; color: var(--paper); text-decoration: none; }
+
+.shots img,
+.footage img,
+.art .tile { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.5rem; background: var(--navy-deep); transition: filter 0.15s ease-out; }
+
+.shots a:hover img,
+.footage a:hover img,
+.art a:hover .tile { filter: brightness(1.12); }
+
+.shots span,
+.footage .name,
+.art .name { display: block; margin-top: 0.55rem; font-size: 1rem; font-weight: 700; line-height: 1.3; }
+
+/* Each file's name ends in a small lavender arrow, so the picture and its name read as
+   one download. The arrow rides on a no-break space, so it never drops onto a line of
+   its own; it turns yellow when the file is pointed at. */
+.shots span::after,
+.footage .name::after,
+.art .name::after {
+  content: "\00a0";
+  padding-right: 1.15em;
+  background: var(--lavender);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v8M4.5 6.8 8 10.3l3.5-3.5M2.5 13.5h11'/%3E%3C/svg%3E") right 0 center / 1.1em 1.1em no-repeat;
 }
 
-.shots img { display: block; width: 100%; height: auto; transition: transform 0.6s ease-out; }
+.shots a:hover span::after,
+.footage a:hover .name::after,
+.art a:hover .name::after,
+.shots a:focus-visible span::after,
+.footage a:focus-visible .name::after,
+.art a:focus-visible .name::after { background: var(--yellow); }
 
-.shots a:hover img { transform: scale(1.04); }
+/* The picture, the name and the size share rows across the grid, so in each row the
+   sizes line up under the tallest name, and a row of short names stays one line. */
+.footage li,
+.art li,
+.press .footage a,
+.press .art a { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
 
-.shots span {
-  position: absolute;
-  left: 0.6rem;
-  bottom: 0.5rem;
-  padding: 0.05rem 0.6rem;
-  border-radius: 0.5rem;
-  background: rgb(20 27 58 / 0.8);
-  color: var(--paper);
-  font-size: 0.9rem;
-  font-weight: 700;
+/* The gameplay loop's tile: its picture is a plain link to the wide cut, its name
+   isn't a link, and each shape is its own link in the details, arrow and all. */
+.press .footage .formats a { display: inline; grid-row: auto; }
+.press .footage .formats a.poster { display: block; }
+.footage .formats .name::after { content: none; }
+.footage .formats .size a { color: var(--paper); font-weight: 600; text-decoration: none; }
+.footage .formats .size a::after {
+  content: "\00a0";
+  padding-right: 1.15em;
+  background: var(--lavender);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v8M4.5 6.8 8 10.3l3.5-3.5M2.5 13.5h11'/%3E%3C/svg%3E") right 0 center / 1.1em 1.1em no-repeat;
+}
+.footage .formats .size a:hover::after,
+.footage .formats .size a:focus-visible::after { background: var(--yellow); }
+.footage .formats .poster:hover img { filter: brightness(1.12); }
+/* Both shapes on one line, a dot between, each kept whole; on a phone they stack. */
+.footage .formats .format { white-space: nowrap; }
+.footage .formats .format a { margin-right: 0.3em; }
+.footage .formats .format + .format::before { content: "·"; margin: 0 0.5em; color: var(--muted); }
+
+@media (max-width: 52rem) {
+  .footage .formats .format { display: block; }
+  .footage .formats .format + .format::before { content: none; }
 }
 
-/* Each logo sits on the background it's made for. */
-.press .art a { display: block; text-decoration: none; }
+.footage .size,
+.art .size { display: block; color: var(--muted); font-size: 0.9rem; }
 
-.art .tile {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 3;
-  border-radius: 1rem;
-  background: var(--navy-deep);
-  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.35);
-  transition: transform 0.25s var(--bounce);
+/* Screenshots three across, two on a phone. */
+.press-gallery ul.shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.press-gallery ul.footage { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 52rem) {
+  .press-gallery ul.shots,
+  .press-gallery ul.footage { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.75rem; }
+  /* Two across, each caption follows its own name: the pictures line up, and nothing
+     waits on a neighbour's longer name. */
+  .footage li,
+  .art li,
+  .press .footage a,
+  .press .art a { display: block; grid-row: auto; }
 }
+
+@media (max-width: 22rem) {
+  .press-gallery ul.shots,
+  .press-gallery ul.footage { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 40rem) {
+  .press-actions .button { padding: 0.7rem 1.25rem; font-size: 1rem; }
+}
+
+/* Ten pieces of art: two even rows of five, or two across on a phone. Each logo sits on
+   the background it's made for. */
+.press-gallery ul.art { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+@media (max-width: 60rem) {
+  .press-gallery ul.art { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.75rem; }
+}
+
+.art .tile { position: relative; aspect-ratio: 4 / 3; }
 
 .art .light .tile { background: var(--paper); }
 
@@ -775,26 +1102,18 @@ a.button:active { transform: scale(0.94, 0.88); }
   object-fit: contain;
 }
 
-.art .photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Every piece of art shows whole, on navy or its own background, so a writer can see the
+   shape they're downloading; the photos fill their tile edge to edge as the logos do. */
+.art .photo img { inset: 0.75rem; width: calc(100% - 1.5rem); height: calc(100% - 1.5rem); object-fit: contain; }
 
-.art a:hover .tile { transform: scale(1.04); }
 
-.art .name { display: block; margin-top: 0.6rem; font-size: 1rem; font-weight: 700; line-height: 1.3; }
 
-.art .size { display: block; color: var(--muted); font-size: 0.9rem; }
+.footage a[href*="hero-loop-tall"] img { object-fit: contain; }
 
-/* Sections bounce in as they scroll into view. site.js adds .in. */
-.js .reveal { opacity: 0; transform: translateY(2rem) scale(0.96); }
-
-.js .reveal.in {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.5s ease-out, transform 0.7s var(--bounce);
-}
 
 /* The footer: small and quiet until page day. */
 .site-footer {
-  padding: 2rem 1.5rem 1.75rem;
+  padding: 1.75rem 1.5rem 1.5rem;
   border-top: 1px solid rgb(246 243 236 / 0.08);
   background: var(--navy-deep);
   color: var(--muted);
@@ -806,7 +1125,7 @@ a.button:active { transform: scale(0.94, 0.88); }
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  margin: 0 0 1rem;
+  margin: 0 0 0.6rem;
   padding: 0;
   list-style: none;
 }
@@ -825,7 +1144,7 @@ a.button:active { transform: scale(0.94, 0.88); }
   transition: color 0.15s ease-out;
 }
 
-.socials svg { width: 1.05rem; height: 1.05rem; fill: currentColor; }
+.socials svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
 
 /* On hover, a drop lands in the middle of the icon and spreads out, with one ripple ring. */
 .socials a::before,
@@ -902,22 +1221,117 @@ a.button:active { transform: scale(0.94, 0.88); }
 
 .footer-links a:hover { color: var(--paper); text-decoration: underline; }
 
+/* The email is the footer's one piece of information people come for: cream, a touch bolder. */
+.footer-links li:first-child a { color: var(--paper); font-weight: 600; }
+
+/* Narrower than a laptop, each section stacks, its words first and the footage right under them. */
+@media (max-width: 52rem) {
+  .pump, .career { grid-template-columns: 1fr; padding-top: 3rem; }
+  .modes { grid-template-columns: 1fr; padding-block: 2.5rem; }
+  .together { padding-top: 3rem; }
+  .together-text { grid-template-columns: 1fr; }
+  .clips { grid-template-columns: 1fr; gap: 2rem; }
+  .clips .featured { grid-row: auto; }
+  .clips .featured h3 { font-size: 1.5rem; }
+  .clips h3 { font-size: 1.25rem; }
+  .modes-list { grid-template-columns: 1fr; }
+  .arenas ul { grid-template-columns: 1fr; gap: 1.75rem; }
+  .arenas li:nth-child(-n + 2) { grid-column: auto; }
+  .arenas li:nth-child(n + 3) { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+  .arenas li:nth-child(n + 3) .arena-text { padding-top: 0; }
+}
+
 @media (max-width: 40rem) {
   body { font-size: 1.1rem; }
-  :root { --header: 4.6rem; --pill: 2.2rem; }
-  .studio svg { height: 2rem; }
-  .site-header nav a { padding: 0 0.9rem; font-size: 0.95rem; }
-  .hero { min-height: calc(96vh - var(--header)); }
-  .career { grid-template-columns: 1fr; text-align: center; }
-  .about-intro { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  :root { --header: 4rem; --pill: 2rem; }
+  .bar { padding: 0 1rem; }
+  .studio svg { height: 1.85rem; }
+  .site-header ul { gap: 0.75rem; }
+  .site-header nav a { padding: 0 0.8rem; font-size: 0.92rem; }
+  /* The pause button shares the Discord button's row, both 44px, centred on each
+     other, the pause 16px in from the right edge. */
+  .hero { min-height: clamp(22.5rem, calc(71svh - var(--header) - 4rem), 36rem); }
+  .hero-content { padding-bottom: 1.5rem; }
+  .motion-toggle { right: 1rem; bottom: 1.5rem; }
+  .hero-discord { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: 0; }
+  .pump { padding-top: 1.5rem; }
+  .hero::after { background: linear-gradient(to top, var(--navy) 0%, rgb(20 27 58 / 0.9) 20%, rgb(20 27 58 / 0.62) 36%, transparent 54%); }
+}
+
+/* On the narrowest phones the tagline wraps to three lines and climbs into the busiest
+   part of the picture, so the fade starts about 40px higher. */
+@media (max-width: 23.5rem) {
+  .hero::after { background: linear-gradient(to top, var(--navy) 0%, rgb(20 27 58 / 0.9) 24%, rgb(20 27 58 / 0.7) 42%, rgb(20 27 58 / 0.35) 56%, transparent 68%); }
+  .game-logo { width: min(13rem, 55vw); }
+  .steam-soon { font-size: 1rem; }
+  /* The pills look 32px tall, but each link is a full 44px to tap: on a phone the pill
+     is drawn by the link's ::after (the hover bar's, which touch doesn't need) inside
+     a taller, see-through link. */
+  .site-header nav a,
+  .site-header nav a[aria-current="page"],
+  .site-header nav a:active { height: 2.75rem; background: none; box-shadow: none; }
+  .site-header nav a::after {
+    inset: 0.375rem 0;
+    height: auto;
+    z-index: -1;
+    background: linear-gradient(to bottom, #FBF8F1, #EDE5D6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 2px 0 #C9BFAE, 0 0.25rem 0.5rem rgb(0 0 0 / 0.22);
+    transform: none;
+  }
+  .site-header nav a[aria-current="page"]::after {
+    background: linear-gradient(to bottom, #FFD43A, var(--yellow));
+    box-shadow: inset 0 -0.15rem 0 rgb(0 0 0 / 0.08), 0 0.18rem 0 #C99A00, 0 0.3rem 0.6rem rgb(0 0 0 / 0.25);
+  }
+  .site-header nav a:active::after { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 0 #C9BFAE, 0 0.15rem 0.3rem rgb(0 0 0 / 0.22); }
+  .site-header nav a[aria-current="page"]:active::after { box-shadow: inset 0 -0.15rem 0 rgb(0 0 0 / 0.08), 0 0.08rem 0 #C99A00, 0 0.2rem 0.4rem rgb(0 0 0 / 0.25); }
+  .site-header li::before { top: calc(0.375rem + var(--pill) * -0.51); }
+  /* On a phone, who's talking comes first, then the photo, and prose reads from the left. */
   .press-facts { grid-template-columns: 1fr; }
-  .fact-sheet dl { grid-template-columns: 1fr; gap: 0 1rem; }
-  .fact-sheet dd + dt { margin-top: 0.6rem; }
-  .portrait { width: min(16rem, 70vw); }
+  /* Ten icons in two even rows of five, each a full-size tap target. */
+  .site-footer .socials ul { display: grid; grid-template-columns: repeat(5, 2.75rem); justify-content: center; gap: 0.35rem 0.6rem; }
+  .socials a { width: 2.75rem; height: 2.75rem; }
+  .site-footer .footer-links { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 0.25rem 1.4rem; }
+  .site-footer .footer-links li:first-child { grid-column: 1 / -1; }
+  .footer-links a { display: inline-block; padding: 0.35rem 0; }
+  .site-footer { padding-block: 1.5rem; }
+  .closing { padding-block: 2rem 2.5rem; }
+  .closing-eben { height: 3.75rem; }
+}
+
+@media (max-width: 23.4rem) {
+  .bar { padding: 0 0.75rem; gap: 0.5rem; }
+  .studio svg { height: 1.6rem; }
+  .site-header ul { gap: 0.5rem; }
+  .site-header nav a { padding: 0 0.7rem; }
+  .socials ul { grid-template-columns: repeat(5, 2.75rem); gap: 0.35rem 0.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js .reveal { opacity: 1; transform: none; }
 }
+
+/* Reading text on the press kit and the legal pages (see the Source Sans 3 font above):
+   18 on 27 for prose, 15 on 22 for the fact sheet and the files' details. */
+.legal p,
+.press-intro > p:first-of-type,
+.press-text p:not(.pitch-line),
+.press-features li,
+.press-more p { font-family: var(--read); font-weight: 400; font-size: 1.125rem; line-height: 1.5; }
+
+.legal .updated,
+.gallery-note,
+.footage .size,
+.art .size { font-family: var(--read); font-weight: 400; font-size: 0.9375rem; line-height: 1.47; }
+
+.fact-sheet dt,
+.fact-sheet dd { font-family: var(--read); font-weight: 400; font-size: 1rem; line-height: 1.375; }
+
+.press-features strong { font-family: Quicksand, "Segoe UI", Arial, sans-serif; font-weight: 600; font-size: 1.05rem; line-height: 1.5; }
+
+.legal .key-step strong,
+.legal .key-step a { font-weight: 600; }
+
+/* Buttons keep the game's rounded face, whatever text they sit in. */
+.legal a.bubble-link,
+.press main a.bubble-link { font-family: Quicksand, "Segoe UI", Arial, sans-serif; }

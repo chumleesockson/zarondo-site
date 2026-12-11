@@ -90,7 +90,7 @@ pages = {
 <img class="eben" src="{eben}" alt="">
 <img class="photo" src="{photo}" alt="">""",
 
-    # The game's logo, and the first three Steam screenshots fanned out.
+    # The game's logo, and three of the press screenshots fanned out.
     "press": f"""<style>{BASE}
 .glogo {{ position: absolute; left: 60px; top: 40px; width: 330px; }}
 .text {{ top: 245px; width: 520px; }}
@@ -106,9 +106,9 @@ pages = {
 <img class="glogo" src="{game_logo}" alt="">
 <div class="text"><h1>Press kit</h1><p>Facts, screenshots, logos and key art.</p></div>
 <div class="site">zarondo.com/press</div>
-<img class="shot s1" src="{uri(shots / 'ebens-puffoonery-02-mars-ram.jpg')}" alt="">
-<img class="shot s2" src="{uri(shots / 'ebens-puffoonery-03-snow-snowball.jpg')}" alt="">
-<img class="shot s3" src="{uri(shots / 'ebens-puffoonery-01-funfair-players-view.jpg')}" alt="">""",
+<img class="shot s1" src="{uri(shots / 'ebens-puffoonery-06-snow-snowball.jpg')}" alt="">
+<img class="shot s2" src="{uri(shots / 'ebens-puffoonery-08-stadium-fort.jpg')}" alt="">
+<img class="shot s3" src="{uri(shots / 'ebens-puffoonery-04-funfair-untie.jpg')}" alt="">""",
 
     "privacy": legal("Privacy", "What we collect, why, and what you can ask us to do with it.", "#2FC6B4", "privacy"),
     "terms": legal("Terms", "For our website, our social media and the tools we run them with.", "#A77BE8", "terms"),
