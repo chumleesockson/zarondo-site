@@ -1,0 +1,5 @@
+{% comment %} A short gameplay loop from the built game (tools/cut_footage.py): silent; it waits on its poster (the move's best moment) and plays when its cream bubble is pressed (site.js). Each address carries the build's time, so a browser never mixes a cached part of an older cut with a new one. {% endcomment %}
+<video class="clip-video" muted loop playsinline preload="none" poster="/assets/puffoonery/clips/{{ include.name }}-poster.webp?v={{ site.time | date: '%s' }}" width="960" height="540" aria-label="{{ include.label }}">
+  <source src="/assets/puffoonery/clips/{{ include.name }}-av1.mp4?v={{ site.time | date: '%s' }}" type='video/mp4; codecs="av01.0.05M.08"'>
+  <source src="/assets/puffoonery/clips/{{ include.name }}.mp4?v={{ site.time | date: '%s' }}" type='video/mp4; codecs="avc1.640032"'>
+</video>

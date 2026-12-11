@@ -1,0 +1,26 @@
+# The home page's arenas, in order: each one's picture (assets/puffoonery/arenas/<file>.webp,
+# 1280x720, cut from the built game by tools/cut_footage.py), its name and one of its features.
+- file: snow
+  name: Snow
+  feature: Snowballs instead of grenades. Roll one downhill and it grows.
+  alt: "Snow: a mint Eben is bowled over by a big snowball on the piste, with the lift station and mountains behind."
+- file: funfair
+  name: Funfair
+  feature: Untie the other team's tanks and watch them spray everywhere.
+  alt: "Funfair: an untied mint Eben flies off by the helter-skelter, spraying loose balloon shots, with the carousel and the sea behind."
+- file: aquarium
+  name: Aquarium
+  feature: Score beside the fish tanks. Shoot the shark's window and its tail whips anyone by the glass.
+  alt: "Aquarium: a pink Eben dives into a goal beside windows onto tanks full of coral and fish."
+- file: lantern-festival
+  name: Lantern Festival
+  feature: Dive into goals in a courtyard of red lanterns. Ring your gong and the dragon dance curls round theirs.
+  alt: "Lantern Festival: a pink Eben dives into a goal in a courtyard hung with red lanterns."
+- file: stadium
+  name: Stadium
+  feature: Pump up the paintball bunkers round the fort for cover, or burst them under people.
+  alt: "Stadium: Ebens fight round the wooden fort under the floodlights, with the crowd all around."
+- file: observatory
+  name: Observatory
+  feature: The giant dish fires on its own at whoever's bunched up.
+  alt: "Observatory: the giant dish fires a red beam onto the ground at sunset, among huts and trucks."

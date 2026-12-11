@@ -30,68 +30,80 @@ function startWobble(heading) {
   });
 }
 
-// A section comes in once its top is near the bottom of the screen. Sections
-// already scrolled past (after a reload, say) come in straight away.
-function startReveals(sections) {
-  let waiting = [...sections];
-  waiting.forEach((section, i) => {
-    if (section.classList.contains("feature")) section.style.transitionDelay = `${(i % 4) * 90}ms`;
-  });
 
-  function check() {
-    waiting = waiting.filter((section) => {
-      if (section.getBoundingClientRect().top > innerHeight * 0.9) return true;
-      section.classList.add("in");
-      // The stagger is only for coming in.
-      setTimeout(() => { section.style.transitionDelay = ""; }, 1000);
-      return false;
-    });
-    if (!waiting.length) {
-      removeEventListener("scroll", check);
-      removeEventListener("resize", check);
-    }
-  }
 
-  addEventListener("scroll", check, { passive: true });
-  addEventListener("resize", check);
-  check();
-}
-
-// The key art (and the gameplay over it) moves a little slower than the page, for a
-// bit of depth.
-function startParallax(layers) {
-  let ticking = false;
-  addEventListener("scroll", () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      const shift = `translateY(${Math.min(scrollY, innerHeight) * 0.3}px)`;
-      layers.forEach((layer) => { layer.style.transform = shift; });
-      ticking = false;
-    });
-  }, { passive: true });
-}
-
-// The gameplay loop plays over the key art on landscape screens, unless the visitor
-// asked to save data. It fades in once it's actually playing, so a slow load just
-// shows the key art, and it rests while the hero is scrolled out of sight.
-function startGameplay(video) {
-  if (matchMedia("(max-aspect-ratio: 4/5)").matches) return;
+// The gameplay loop plays over the key art (the wide one, or the upright one on a phone
+// held upright), unless the visitor asked to save data. It fades in once it's actually
+// playing, so a slow load just shows the key art, and it rests while the hero is
+// scrolled out of sight. The button in the hero's corner stops and starts it.
+function startGameplay(videos, toggle) {
   if (navigator.connection?.saveData) return;
-  video.addEventListener("playing", () => video.classList.add("playing"), { once: true });
-  new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) video.play().catch(() => {});
-    else video.pause();
-  }).observe(video);
+  const upright = matchMedia("(max-aspect-ratio: 4/5)");
+  const current = () => videos.find((v) => v.classList.contains("tall") === upright.matches);
+  let paused = false;
+  let seen = false;
+  const update = () => {
+    videos.forEach((v) => {
+      if (v === current() && seen && !paused) v.play().catch(() => {});
+      else v.pause();
+    });
+  };
+  videos.forEach((v) => v.addEventListener("playing", () => {
+    v.classList.add("playing");
+    if (toggle) toggle.hidden = false;
+  }, { once: true }));
+  // Its first frame (the poster) shows straight away, over the key art.
+  videos.forEach((v) => v.classList.add("shown"));
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; update(); }).observe(videos[0].parentElement);
+  upright.addEventListener("change", update);
+  toggle?.addEventListener("click", () => {
+    paused = !paused;
+    toggle.setAttribute("aria-pressed", String(paused));
+    const label = paused ? "Play the gameplay" : "Pause the gameplay";
+    toggle.querySelector(".visually-hidden").textContent = label;
+    toggle.title = label;
+    update();
+  });
+}
+
+// The gameplay clips under the hero wait on a still of their best moment and play when
+// their cream bubble is pressed (only one at a time), so the hero loop is the only thing
+// that moves by itself. Each bubble says which clip it plays.
+function startClips(videos) {
+  videos.forEach((video) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "clip-toggle";
+    video.after(button);
+    const name = video.closest("li, section")?.querySelector("h3, h2")?.textContent.trim() || "the clip";
+    const show = () => {
+      const label = `${video.paused ? "Play" : "Pause"} ${name}`;
+      button.dataset.state = video.paused ? "play" : "pause";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+    };
+    video.addEventListener("play", show);
+    video.addEventListener("pause", show);
+    show();
+    button.addEventListener("click", () => {
+      if (video.paused) {
+        videos.forEach((other) => { if (other !== video) other.pause(); });
+        video.play().catch(() => {});
+      } else video.pause();
+    });
+    // a clip scrolled away stops
+    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) video.pause(); }).observe(video);
+  });
 }
 
 // The studio logo builds itself when the site is first opened or the page is
 // refreshed (not on every click between its pages), as the game's splash does
 // (View/StudioSplash.cs in the game, without its sound): the Z starts as two code
-// tags, < and >, that reshape and lock into it with a few sparks and a glint; the
-// ring's arcs comet round into place; then the icon glides left as "Zarondo" is
-// uncovered after it and "Games" fades in. The times, points and easings are the
-// game's, in the logo drawing's own units (480 across, the icon's group y down).
+// tags, < and >, that reshape and lock into it with a few sparks and a glint, and the
+// ring's arcs comet round into place. It all happens in the icon's own place, beside
+// the words, which are there from the first frame, so the header never looks
+// unfinished. The times, points and easings are the game's, in the logo drawing's own
+// units (480 across, the icon's group y down).
 // With the mouse on it afterwards, the ring spins round once and the Z glints.
 function startSplash(link) {
   const ns = "http://www.w3.org/2000/svg";
@@ -101,7 +113,6 @@ function startSplash(link) {
   const words = svg.querySelector(".words");
   const zarondo = svg.querySelector(".zarondo");
   const games = svg.querySelector(".games");
-  const wipe = svg.querySelector("#studio-wipe rect");
   const cream = "#F6F3EC";
 
   const make = (tag, attrs, parent) => {
@@ -120,7 +131,7 @@ function startSplash(link) {
   // The timeline, in seconds.
   const lessIn = 0.1, moreIn = 0.16, lessLocks = 0.8, moreLocks = 0.95, tagGrow = 0.25;
   const lessFrom = 0.45, moreFrom = 0.58, glintFrom = 1.05, glintEnd = 1.4;
-  const arcsFrom = 1, arcsEnd = 1.8, glideFrom = 1.85, glideEnd = 2.45, gamesFrom = 2.47, gamesEnd = 2.77;
+  const arcsFrom = 1, arcsEnd = 1.8;
 
   // Each tag as an end, a point and an end, and the same three as its half of the Z.
   const lessTag = [[50, 45], [31, 60], [50, 75]], lessZ = [[53.3, 65.3], [36, 79], [76, 79]];
@@ -225,18 +236,6 @@ function startSplash(link) {
       arc.head.setAttribute("fill", shade(clamp((reach - 15) / 120)));
       arc.head.style.display = t > arcsFrom && !done && reach > 15 && grown < 143 ? "" : "none";
     }
-
-    // The icon starts in the middle of the logo and glides to its place; the words
-    // travel with it, uncovered from its right edge by a wipe moving right.
-    const away = 172 * (1 - ease(between(glideFrom, glideEnd, t)));
-    icon.setAttribute("transform", `translate(${8 + away} 8)`);
-    const edge = 68 + away + 63;
-    wipe.setAttribute("x", edge);
-    wipe.setAttribute("width", 349 * out(between(glideFrom + 0.05, glideEnd, t)));
-    const drift = 26.2 * (1 - out(between(glideFrom, glideEnd + 0.1, t)));
-    zarondo.setAttribute("transform", `translate(${away - drift} 0)`);
-    games.setAttribute("transform", `translate(${away} 0)`);
-    games.setAttribute("opacity", ease(between(gamesFrom, gamesEnd, t)));
   }
 
   function rest() {
@@ -260,11 +259,10 @@ function startSplash(link) {
     svg.classList.add("ready");
     staticZ.style.display = "none";
     glint.style.display = "";
-    words.setAttribute("clip-path", "url(#studio-wipe)");
     const start = performance.now();
     const frame = (now) => {
       const t = (now - start) / 1000;
-      if (t >= gamesEnd) {
+      if (t >= arcsEnd) {
         rest();
         playing = false;
         return;
@@ -324,10 +322,15 @@ function freshLoad() {
 const studio = document.querySelector(".studio");
 const heading = document.querySelector(".hero h1");
 const art = document.querySelector(".hero-art");
-const gameplay = document.querySelector(".hero-video");
+const gameplay = [...document.querySelectorAll(".hero-video")];
 if (studio && !calm) startSplash(studio);
 else studio?.querySelector(".studio-logo").classList.add("ready");
 if (heading && !calm) startWobble(heading);
-if (art && !calm) startParallax([art, gameplay].filter(Boolean));
-if (gameplay && !calm) startGameplay(gameplay);
-startReveals(document.querySelectorAll(".reveal"));
+if (gameplay.length && !calm) startGameplay(gameplay, document.querySelector(".motion-toggle"));
+startClips([...document.querySelectorAll(".clip-video")]);
+// A legal page's list of sections is open where there's room and folded on a phone, and
+// stays in step when the window is resized across that width.
+const roomy = matchMedia("(min-width: 36rem)");
+const fitContents = () => document.querySelectorAll(".contents details").forEach((d) => { d.open = roomy.matches; });
+fitContents();
+roomy.addEventListener("change", fitContents);

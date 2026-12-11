@@ -1,7 +1,6 @@
 <!-- The studio logo, drawn inline so it can build itself as the game's splash does when the mouse is on it
      (site.js, from the game's View/StudioSplash.cs). The master copy is assets/logo-horizontal-games-dark.svg. -->
 <svg class="studio-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 136" role="img" aria-label="Zarondo Games">
-  <defs><clipPath id="studio-wipe"><rect x="0" y="0" width="480" height="136"/></clipPath></defs>
   <g class="icon" fill="none" stroke-width="11" transform="translate(8,8)">
     <g class="arc arc-a">
       <circle cx="71.91" cy="15.57" r="5.5" fill="#FFC400"/>
